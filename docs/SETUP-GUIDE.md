@@ -38,6 +38,8 @@ Badges: 🟦 **ACCOUNT** (Google, Cloudflare, registrar) · 🟩 **ADMIN** (the 
 4. 🟩 **ADMIN** → **Settings** → **Google sign-in** → paste **Client ID** and **Client secret** → **Save settings**.
 5. **Test:** in a private window open `/login.php` → **Sign in with Google**. You should land on **My profile**.
 
+> Done for local testing on 2026-12-28: project **City Auctions**, client **City Auctions website**, with both redirect URIs. The keys are in `config/secrets.php` on this PC. The app is in **Testing** mode: press **Audience** → **Publish app** before launch, and copy the two Google keys into the live `secrets.php` or Admin → Settings.
+
 ## 5. Email (10 min)
 
 1. 🟧 **SERVER** Create the mailbox the site sends from (for example `hello@cityauctions.co.za`).

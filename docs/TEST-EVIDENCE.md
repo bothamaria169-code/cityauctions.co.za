@@ -9,9 +9,9 @@ Run on 2026-12-28 against `http://localhost:8803` (PHP 8.2, MariaDB).
 | Flow | Test points | Result | Evidence |
 |---|---|---|---|
 | User registration | Email: validation, CSRF, success, duplicate refused | Pass | log section 1, `08-register.png` |
-| User registration | Google | Not tested (no OAuth client yet) | see "Google sign-in" below |
+| User registration | Google | Pass | see "Google sign-in" below |
 | Login | Email: wrong password, correct password, redirect when signed out, non-admin blocked from admin | Pass | log section 2 |
-| Login | Google | Not tested (no OAuth client yet) | see "Google sign-in" below |
+| Login | Google | Pass | see "Google sign-in" below |
 | Browse listings | Category, status, keyword, lot number, combined filters, empty state, pagination (9 + 5) | Pass | log section 3, `02`, `03`, `04` |
 | Favourites | Add, remove, shown on profile, refused when signed out / bad token | Pass | log section 4, in-browser click test |
 | Enquiry / offer | Validation, question accepted, offer blocked on placeholder and for unapproved profile, offer accepted after approval, guest invoice request, emails produced | Pass | log sections 5, 5b |
@@ -24,16 +24,20 @@ Run on 2026-12-28 against `http://localhost:8803` (PHP 8.2, MariaDB).
 
 ## Google sign-in
 
-**Not tested end to end.** Google registration and Google login need an OAuth client, and none exists for City Auctions yet: the Google account in the Chrome profile only has projects for other brands, and creating a project, accepting Google's API policy and approving the sign-in screen need the owner's go-ahead.
-
-What was checked without a client:
+Run on 2026-12-28 in Chrome against `http://localhost:8803`, using a new Google Cloud project **City Auctions** (`city-auctions-519118`) with a web OAuth client. The app is in Google's **Testing** mode, so only the listed test user can sign in until it is published.
 
 | Check | Result |
 |---|---|
-| Google button with no client configured | Returns to sign-in with "Google sign-in is not switched on yet. Please use your email and password." |
-| Forged callback (`?code=x&state=y`, no matching session state) | Rejected, returns to sign-in, no account created |
+| **Register with Google** from `/register.php` | Pass. Google account chooser → consent (name and email only) → new profile created, landed on My profile with "Welcome to City Auctions. Your profile is awaiting approval." |
+| User row | Pass. One row: status `pending`, Google ID stored, no password stored, consent time recorded. |
+| **Sign in with Google** from `/login.php` after signing out | Pass. Same profile, "Signed in with Google.", no duplicate user. |
+| Audit log | Pass. `register / google` then `login / google`. |
+| Google button with no client configured | Returns to sign-in with "Google sign-in is not switched on yet." |
+| Forged callback (`?code=x&state=y`, no matching session state) | Rejected, no account created. |
 
-To finish: follow section 4 of `SETUP-GUIDE.md`, then sign in once with Google in a private window and confirm the new user appears in Admin → Users as "Google".
+Screenshots of both steps are kept out of git (they show a personal account name) in `_private/`. The test user was removed afterwards.
+
+Before launch: in Google Cloud → **Google Auth Platform** → **Audience** press **Publish app**, otherwise only test users can sign in.
 
 ## Not done in this pass
 
