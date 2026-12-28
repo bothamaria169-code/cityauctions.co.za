@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /ajax/
+Disallow: /auth/
+Disallow: /profile.php
+Sitemap: https://cityauctions.co.za/sitemap.php

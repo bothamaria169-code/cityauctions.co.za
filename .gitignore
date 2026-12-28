@@ -1,0 +1,14 @@
+config/secrets.php
+config/guide.pdf
+_private/
+storage/*
+!storage/.htaccess
+!storage/.gitkeep
+uploads/*
+!uploads/.htaccess
+*.env
+*.sql
+*.pdf
+*.log
+.claude/
+shots/

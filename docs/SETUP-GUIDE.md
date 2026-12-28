@@ -1,0 +1,71 @@
+# City Auctions — set-up guide
+
+Badges: 🟦 **ACCOUNT** (Google, Cloudflare, registrar) · 🟩 **ADMIN** (the site's admin panel) · 🟧 **SERVER** (the machine that hosts the site).
+
+## Every URL you'll paste
+
+| Where | Field | Paste exactly |
+|---|---|---|
+| Google Cloud → Credentials | Authorised JavaScript origins | `https://cityauctions.co.za` |
+| Google Cloud → Credentials | Authorised redirect URIs | `https://cityauctions.co.za/auth/google.php` |
+| Google Cloud (local testing) | Authorised redirect URIs | `http://localhost:8803/auth/google.php` |
+| `config/secrets.php` | `site_url` | `https://cityauctions.co.za` |
+
+## 1. Database and secrets (5 min)
+
+1. 🟧 **SERVER** Create a **new, empty** database and a user with **ALL PRIVILEGES**.
+2. 🟧 **SERVER** Copy `config/secrets.example.php` to `config/secrets.php`. Fill in the database details, `site_url` and a strong `admin_seed_password`.
+3. **Test:** open the home page. You should see the lot board with 14 placeholder lots.
+
+> `secrets.php` is never in git. Keep a copy somewhere safe.
+
+## 2. First sign-in (2 min)
+
+1. 🟩 **ADMIN** Open `/login.php` and sign in with `admin_email` and `admin_seed_password`.
+2. **Test:** you land on **Dashboard** and see the listing, enquiry and user counts.
+
+## 3. Contact details (3 min)
+
+1. 🟩 **ADMIN** → **Settings** → **Contact details shown on the site**.
+2. Fill in phone, WhatsApp, public email and physical address → **Save settings**.
+3. **Test:** open **Contact** on the site. "To be confirmed" is replaced by your details.
+
+## 4. Google sign-in (10 min)
+
+1. 🟦 **ACCOUNT** Google Cloud Console → pick the project → **APIs & Services** → **OAuth consent screen**. App name `City Auctions`, add the support email, add the domain `cityauctions.co.za`.
+2. **Credentials** → **Create credentials** → **OAuth client ID** → **Web application**.
+3. Paste the origin and redirect URIs from the table above → **Create**.
+4. 🟩 **ADMIN** → **Settings** → **Google sign-in** → paste **Client ID** and **Client secret** → **Save settings**.
+5. **Test:** in a private window open `/login.php` → **Sign in with Google**. You should land on **My profile**.
+
+## 5. Email (10 min)
+
+1. 🟧 **SERVER** Create the mailbox the site sends from (for example `hello@cityauctions.co.za`).
+2. 🟩 **ADMIN** → **Settings** → **Email**: office inbox, from address, SMTP host, port, username and password → **Save settings**.
+3. **Test:** press **Send test email to me**. The email should arrive within a minute.
+
+> With no SMTP host, emails are written to `storage/mail.log` and nothing is sent.
+
+## 6. Domain and DNS (15 min + waiting)
+
+1. 🟦 **ACCOUNT** At the registrar, complete any registrant verification so the domain is no longer on hold.
+2. 🟦 **ACCOUNT** Cloudflare → **Add a domain** → `cityauctions.co.za` → Free plan.
+3. 🟦 **ACCOUNT** At the registrar, replace the nameservers with the two Cloudflare gives you.
+4. 🟦 **ACCOUNT** Cloudflare → **DNS** → add the record that points at the server, plus the mail records (MX, SPF, DKIM) from your mail host.
+5. **Test:** open `https://cityauctions.co.za` in a private window. Padlock shown, home page loads.
+
+## 7. Replace the placeholder lots
+
+1. 🟩 **ADMIN** → **Listings** → **Placeholder**. Delete or unpublish each sample.
+2. **New listing** → fill in the client's details → upload the client's photo → tick **This photo was supplied by the client** → tick **Published** → **Create listing**.
+3. **Test:** the lot shows on **Lots** without the yellow Placeholder flag.
+
+> Only load stock, details and photos the client supplied or that come from a signed feed.
+
+## 8. Before launch: confirm with the client
+
+- [ ] Physical address, phone / WhatsApp, email addresses to create
+- [ ] Registration number and auctioneer details for the rules page
+- [ ] Stock source (own stock / bank or insurer mandate / signed partner feed)
+- [ ] Fee schedule (deposit, buyer's premium, documentation fee)
+- [ ] Verified company bank account. **Until this is received the site stays as it is: no payment collection and no bank details.**

@@ -1,0 +1,98 @@
+City Auctions flow test
+Target: http://localhost:8803
+Run at: 2026-12-28 19:39:02
+Test user: flowtest+b16f96@example.com
+Test lot: TEST-9963
+
+== 1. User registration (email) ==
+  PASS  Empty/invalid form is rejected with field messages
+  PASS  Post without CSRF token is refused  [HTTP 419]
+  PASS  Valid registration lands on the profile page  [http://localhost:8803/profile.php]
+  PASS  New profile starts as "Awaiting approval"
+  PASS  User row saved with consent time and a bcrypt hash
+  PASS  Duplicate email is refused
+
+== 2. Login (email) ==
+  PASS  Signed-out visit to profile redirects to sign-in  [http://localhost:8803/login.php?next=profile.php]
+  PASS  Wrong password shows an error and stays signed out
+  PASS  Correct password signs in to the profile  [http://localhost:8803/profile.php]
+  PASS  Ordinary user is refused in the admin area  [HTTP 403]
+
+== 3. Browse listings (filter, search, pagination) ==
+  PASS  Page 1 shows 9 of 14 lots  [9 cards]
+  PASS  Page 2 shows the remaining lots  [5 cards]
+  PASS  Pager links are present
+  PASS  Category filter: Cars & bakkies = 5  [5 cards]
+  PASS  Status filter: Sold = 1  [1 cards]
+  PASS  Keyword search "bakkie" = 2  [2 cards]
+  PASS  Search by lot number finds one lot
+  PASS  Combined category + status + keyword  [1 cards]
+  PASS  No results shows the empty state
+  PASS  SQL-looking keyword is treated as plain text
+  PASS  Placeholder lots are labelled
+
+== 4. Favourites (add, remove, profile display) ==
+  PASS  Signed-out save is refused  [HTTP 401]
+  PASS  Save with a bad CSRF token is refused  [HTTP 419]
+  PASS  Add favourite returns saved = true  [{"ok":true,"saved":true}]
+  PASS  Saved lot shows on the profile
+  PASS  Lot page shows the Saved state
+  PASS  Remove favourite returns saved = false  [{"ok":true,"saved":false}]
+  PASS  Profile shows "Nothing saved yet" again
+  PASS  Saving an unknown lot is refused  [HTTP 404]
+
+== 6. Admin listing management (create, edit, unpublish) ==
+  PASS  Admin signs in and lands on the dashboard  [http://localhost:8803/admin/index.php]
+  PASS  Invalid listing form is rejected
+  PASS  Create: listing saved and admin returned to the list
+  PASS  Create: lot is visible on the public site with guide price
+  PASS  Create: lot appears in public search
+  PASS  Edit: public page shows the new title, price and reserve note
+  PASS  Unpublish: admin list shows it as Unpublished
+  PASS  Unpublish: public lot page returns 404  [HTTP 404]
+  PASS  Unpublish: lot is gone from public search
+  PASS  Unpublish: staff can still preview it
+  PASS  Publish again: public page is back  [HTTP 200]
+
+== 5. Enquiry / offer submission (validation, admin visibility) ==
+  PASS  Enquiry: short message and missing consent are rejected
+  PASS  Enquiry: bad phone number is rejected
+  PASS  Enquiry: valid question is accepted with a reference code  [CQ-5550D1]
+  PASS  Offer on a placeholder lot is blocked
+  PASS  Offer from a not-yet-approved profile is blocked
+
+== Admin: manage users (view, approve) ==
+  PASS  Admin sees the new user as awaiting approval
+  PASS  Admin approves the user
+  PASS  User profile now shows Approved
+
+== 5b. Offer submission after approval ==
+  PASS  Offer: non-numeric amount is rejected
+  PASS  Offer: valid request is accepted with a reference code  [CQ-620ABD]
+  PASS  Profile lists both requests, offer shown as R 88 500 / New
+  PASS  Guest "Request an invoice" form is accepted  [CQ-7E0F12]
+  PASS  Office and customer emails were produced (mail log)
+
+== 7. Admin enquiry review (view, status update) ==
+  PASS  Admin inbox lists the enquiry, the offer and the invoice request
+  PASS  Filter by type shows the offer with its amount
+  PASS  Detail view shows sender, lot and message
+  PASS  Status update to "In review" with a note is saved
+  PASS  Customer sees the new status on their profile
+  PASS  Filter by status finds it
+
+== Admin: basic reporting ==
+  PASS  Dashboard listing count = 15
+  PASS  Dashboard enquiry count = 3
+  PASS  Dashboard user count = 1
+
+== Payment constraint (no collection, no bank details) ==
+  PASS  All public pages load (HTTP 200)
+  PASS  No bank details, card fields or payment buttons on any public page
+  PASS  Payment pages say "contact us for payment arrangements"
+  PASS  Sign-out works
+
+== Clean-up ==
+  Test user, test lot and test enquiries removed.
+
+RESULT: 66 passed, 0 failed

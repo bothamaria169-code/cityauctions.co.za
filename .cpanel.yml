@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - /bin/mkdir -p $DEPLOYPATH/uploads $DEPLOYPATH/storage
+    - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='config/secrets.php' --exclude='tests' --exclude='docs' ./ $DEPLOYPATH
