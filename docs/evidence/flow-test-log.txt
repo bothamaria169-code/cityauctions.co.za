@@ -1,8 +1,8 @@
 City Auctions flow test
 Target: http://localhost:8803
-Run at: 2026-12-28 19:39:02
-Test user: flowtest+b16f96@example.com
-Test lot: TEST-9963
+Run at: 2026-12-28 19:44:06
+Test user: flowtest+29c7be@example.com
+Test lot: TEST-9099
 
 == 1. User registration (email) ==
   PASS  Empty/invalid form is rejected with field messages
@@ -57,7 +57,7 @@ Test lot: TEST-9963
 == 5. Enquiry / offer submission (validation, admin visibility) ==
   PASS  Enquiry: short message and missing consent are rejected
   PASS  Enquiry: bad phone number is rejected
-  PASS  Enquiry: valid question is accepted with a reference code  [CQ-5550D1]
+  PASS  Enquiry: valid question is accepted with a reference code  [CQ-42EDF9]
   PASS  Offer on a placeholder lot is blocked
   PASS  Offer from a not-yet-approved profile is blocked
 
@@ -68,9 +68,9 @@ Test lot: TEST-9963
 
 == 5b. Offer submission after approval ==
   PASS  Offer: non-numeric amount is rejected
-  PASS  Offer: valid request is accepted with a reference code  [CQ-620ABD]
+  PASS  Offer: valid request is accepted with a reference code  [CQ-EC02B0]
   PASS  Profile lists both requests, offer shown as R 88 500 / New
-  PASS  Guest "Request an invoice" form is accepted  [CQ-7E0F12]
+  PASS  Guest "Request an invoice" form is accepted  [CQ-668ACE]
   PASS  Office and customer emails were produced (mail log)
 
 == 7. Admin enquiry review (view, status update) ==
