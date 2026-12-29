@@ -101,7 +101,7 @@ The site is installed on the VPS, next to the photo server that was already ther
 
 **To do once the domain is active in Cloudflare**
 
-1. 🟦 **ACCOUNT** Cloudflare → `cityauctions.co.za` → **SSL/TLS** → **Overview** → **Configure** → choose **Full** → **Save**. (The server uses its own self-made certificate. "Flexible" would cause a redirect loop and "Full (strict)" would refuse it.)
+1. 🟦 **ACCOUNT** Cloudflare → `cityauctions.co.za` → **SSL/TLS** → **Overview** → **Configure** → choose **Full** → **Save**. *(Done on 2026-12-29.)* (The server uses its own self-made certificate. "Flexible" would cause a redirect loop and "Full (strict)" would refuse it.)
 2. 🟩 **ADMIN** Read the first admin password. In a terminal on your PC:
 
    ```
