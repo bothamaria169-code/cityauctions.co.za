@@ -80,3 +80,39 @@ Badges: 🟦 **ACCOUNT** (Google, Cloudflare, registrar) · 🟩 **ADMIN** (the 
 - [ ] Stock source (own stock / bank or insurer mandate / signed partner feed)
 - [ ] Fee schedule (deposit, buyer's premium, documentation fee)
 - [ ] Verified company bank account. **Until this is received the site stays as it is: no payment collection and no bank details.**
+
+## 9. The live server (Cloud VPS, installed 2026-12-29)
+
+The site is installed on the VPS, next to the photo server that was already there. Nothing of the photo server was changed.
+
+| What | Where on the server |
+|---|---|
+| Site files | `/srv/cityauctions` (a copy of this GitHub repo) |
+| Web server entry | `/etc/caddy/Caddyfile`, the block that starts `cityauctions.co.za` (backup of the old file: `Caddyfile.bak-20261229`) |
+| Database | MariaDB database `city_auctions`, with its own user `cityauctions` |
+| Secrets | `/srv/cityauctions/config/secrets.php` (readable by the web server only) |
+| First admin sign-in | `/root/cityauctions-admin.txt` (readable by root only) |
+
+**How it is protected**
+
+- Visitors reach the site through Cloudflare only. A direct visit to the server is dropped.
+- The folders `config`, `includes`, `database`, `storage`, `vendor`, `docs`, `tests` and `.git` answer "404 Not Found", the same as `.htaccess` does on Apache.
+- `www.cityauctions.co.za` forwards to `cityauctions.co.za`.
+
+**To do once the domain is active in Cloudflare**
+
+1. 🟦 **ACCOUNT** Cloudflare → `cityauctions.co.za` → **SSL/TLS** → **Overview** → **Configure** → choose **Full** → **Save**. (The server uses its own self-made certificate. "Flexible" would cause a redirect loop and "Full (strict)" would refuse it.)
+2. 🟩 **ADMIN** Read the first admin password. In a terminal on your PC:
+
+   ```
+   ssh cityvps cat /root/cityauctions-admin.txt
+   ```
+
+3. 🟩 **ADMIN** Open `https://cityauctions.co.za/login.php`, sign in, change the password on your profile, then delete the file: `ssh cityvps rm /root/cityauctions-admin.txt`.
+4. ✅ **Test:** `https://cityauctions.co.za` shows the home page with a padlock, and `https://www.cityauctions.co.za/fees.php` lands on the same page without `www`.
+
+**To put a new version live** (after a push to GitHub):
+
+```
+ssh cityvps "cd /srv/cityauctions && git pull"
+```

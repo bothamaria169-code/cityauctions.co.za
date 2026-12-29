@@ -43,6 +43,7 @@ Before launch: in Google Cloud → **Google Auth Platform** → **Audience** pre
 
 | Item | Why |
 |---|---|
-| Cloudflare DNS | Partly done on 2026-12-29: the domain is added to Cloudflare (Free plan). A records for the root and `www` point at `158.220.112.51` (proxied). Still open: the registrar must lift `serverHold` and switch to Cloudflare's nameservers; no mail records; the site is not yet installed on that server. |
+| Cloudflare DNS | Partly done on 2026-12-29: the domain is added to Cloudflare (Free plan). A records for the root and `www` point at `158.220.112.51` (proxied). Still open: the registrar must lift `serverHold` and switch to Cloudflare's nameservers; no mail records. |
+| Live server | Installed on the VPS on 2026-12-29 and tested on the server itself (the domain does not resolve yet): 12 public pages answer 200, a lot page opens, 15 private paths (secrets, `.git`, docs, vendor, tests, uploads code) answer 404, `www` forwards to the root, security headers present, 14 placeholder lots seeded, admin sign-in reaches the dashboard, a direct visit that skips Cloudflare is dropped. Not yet tested through the public address. |
 | Site email | No mailbox or mail host exists for the domain yet. Emails are written to `storage/mail.log` until SMTP details are saved in Admin → Settings. |
 | Public deployment | The site runs locally at `http://localhost:8803`. Nothing is exposed to the internet. |
