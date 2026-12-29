@@ -39,6 +39,8 @@ Screenshots of both steps are kept out of git (they show a personal account name
 
 Before launch: in Google Cloud → **Google Auth Platform** → **Audience** press **Publish app**, otherwise only test users can sign in.
 
+Done on 2026-12-29: home page, privacy and terms links and the authorised domain `cityauctions.co.za` were added on the **Branding** page, and the app was published. Publishing status now reads **In production**. A Google sign-in on the live address has not been completed as a test.
+
 ## Not done in this pass
 
 | Item | Why |

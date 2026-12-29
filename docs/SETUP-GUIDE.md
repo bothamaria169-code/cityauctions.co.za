@@ -39,6 +39,8 @@ Badges: 🟦 **ACCOUNT** (Google, Cloudflare, registrar) · 🟩 **ADMIN** (the 
 5. **Test:** in a private window open `/login.php` → **Sign in with Google**. You should land on **My profile**.
 
 > Done for local testing on 2026-12-28: project **City Auctions**, client **City Auctions website**, with both redirect URIs. The keys are in `config/secrets.php` on this PC. The app is in **Testing** mode: press **Audience** → **Publish app** before launch, and copy the two Google keys into the live `secrets.php` or Admin → Settings.
+>
+> Update 2026-12-29: the app is published (**In production**), so anyone with a Google account can sign in on the live site.
 
 ## 5. Email (10 min)
 
