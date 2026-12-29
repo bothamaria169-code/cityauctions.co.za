@@ -12,3 +12,6 @@ uploads/*
 *.log
 .claude/
 shots/
+
+# A second copy of the project cloned inside this folder by mistake.
+/cityauctions.co.za/
