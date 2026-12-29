@@ -43,6 +43,6 @@ Before launch: in Google Cloud → **Google Auth Platform** → **Audience** pre
 
 | Item | Why |
 |---|---|
-| Cloudflare DNS | Cloudflare is signed out in the Chrome profile. The domain is also on registry `serverHold` with the registrar's nameservers, so no DNS record would take effect yet. |
+| Cloudflare DNS | Partly done on 2026-12-29: the domain is added to Cloudflare (Free plan). Still open: the registrar must lift `serverHold` and switch to Cloudflare's nameservers, and no DNS records exist because the hosting target is not decided. |
 | Site email | No mailbox or mail host exists for the domain yet. Emails are written to `storage/mail.log` until SMTP details are saved in Admin → Settings. |
 | Public deployment | The site runs locally at `http://localhost:8803`. Nothing is exposed to the internet. |

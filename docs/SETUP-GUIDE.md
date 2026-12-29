@@ -51,8 +51,8 @@ Badges: 🟦 **ACCOUNT** (Google, Cloudflare, registrar) · 🟩 **ADMIN** (the 
 ## 6. Domain and DNS (15 min + waiting)
 
 1. 🟦 **ACCOUNT** At the registrar, complete any registrant verification so the domain is no longer on hold.
-2. 🟦 **ACCOUNT** Cloudflare → **Add a domain** → `cityauctions.co.za` → Free plan.
-3. 🟦 **ACCOUNT** At the registrar, replace the nameservers with the two Cloudflare gives you.
+2. 🟦 **ACCOUNT** Cloudflare → **Add a domain** → `cityauctions.co.za` → Free plan. *(Done on 2026-12-29. The zone is on the Free plan, waiting for the nameserver change, with no DNS records yet.)*
+3. 🟦 **ACCOUNT** At the registrar (Woza Domains), replace the three current nameservers with these two: `benedict.ns.cloudflare.com` and `maeve.ns.cloudflare.com`.
 4. 🟦 **ACCOUNT** Cloudflare → **DNS** → add the record that points at the server, plus the mail records (MX, SPF, DKIM) from your mail host.
 5. **Test:** open `https://cityauctions.co.za` in a private window. Padlock shown, home page loads.
 
