@@ -168,4 +168,24 @@ Cloudflare added the records it needs by itself: three `MX` records, one DKIM `T
 
 ✅ **Test:** from any other email account, send a message to `hello@cityauctions.co.za`. It should arrive in the Gmail inbox within a minute.
 
-**Outgoing mail (not done yet).** The website will send through SMTP2GO. Until that is connected, the site writes its emails to `storage/mail.log` on the server and nobody receives them.
+**Outgoing mail (SMTP2GO, set up on 2026-12-29).** The website sends through SMTP2GO.
+
+- `cityauctions.co.za` is a verified sender domain in SMTP2GO. Its three records are in Cloudflare, all **DNS only** (grey cloud):
+
+  | Type | Name | Target |
+  |---|---|---|
+  | CNAME | `em1411609` | `return.smtp2go.net` |
+  | CNAME | `s1411609._domainkey` | `dkim.smtp2go.net` |
+  | CNAME | `link` | `track.smtp2go.net` |
+
+- SMTP2GO has an SMTP user called `cityauctions.co.za` for the website.
+- The live site already holds the host (`mail-eu.smtp2go.com`), port (`465`), username and the From address. Only the password is missing.
+
+**Last step: paste the SMTP password**
+
+1. 🟦 **ACCOUNT** SMTP2GO → **Sending** → **SMTP Users** → click `cityauctions.co.za` → click the **eye** next to Password → copy it.
+2. 🟩 **ADMIN** `https://cityauctions.co.za/admin/settings.php` → **SMTP password** → paste → **Save**.
+3. 🟩 **ADMIN** Same page → **Send test email to me**.
+4. ✅ **Test:** the page says "Test email sent to admin@cityauctions.co.za." and the message arrives in the Gmail inbox (admin@ forwards there).
+
+Until the password is saved, sending fails and each attempt is noted in `storage/mail.log` on the server.
