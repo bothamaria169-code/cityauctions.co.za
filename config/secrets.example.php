@@ -7,6 +7,8 @@ return [
     'db_pass' => 'CHANGE_ME',
 
     'site_url' => 'https://cityauctions.co.za',
+    // true only when the web server accepts visitors through Cloudflare alone.
+    'behind_cloudflare' => false,
 
     // First admin account, created on the first page load.
     'admin_email'         => 'admin@cityauctions.co.za',

@@ -235,6 +235,11 @@ function require_admin(): array
 
 function client_ip(): string
 {
+    // Only when the web server accepts traffic from Cloudflare alone (see docs/SETUP-GUIDE.md).
+    $cf = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
+    if (secret('behind_cloudflare', false) && filter_var($cf, FILTER_VALIDATE_IP)) {
+        return substr($cf, 0, 45);
+    }
     return substr((string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
 }
 
