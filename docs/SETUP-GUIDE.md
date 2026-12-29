@@ -154,3 +154,18 @@ The live server checks GitHub **every minute** and updates itself. So GitHub is 
 > - Secrets and uploaded photos are not in GitHub and are never touched by an update.
 > - If the Live version card shows "The last update did not go through", the server copy and GitHub disagree (usually after a forced push). The site keeps running on the old version until that is sorted out.
 > - Logging in to the server itself (SSH) is only for server work. It uses a key that lives on the main PC; a new PC needs its own key added.
+
+## 11. Email
+
+**Incoming mail (done on 2026-12-29).** Cloudflare Email Routing receives mail for the domain and forwards it. There is no separate mailbox to log in to.
+
+| Address | Lands in |
+|---|---|
+| `hello@cityauctions.co.za` | the owner's Gmail inbox |
+| `admin@cityauctions.co.za` | the owner's Gmail inbox |
+
+Cloudflare added the records it needs by itself: three `MX` records, one DKIM `TXT` record and the SPF `TXT` record. To add another address: Cloudflare → **Email Service** → **Email Routing** → `cityauctions.co.za` → **Routing rules** → **Create routing rule**.
+
+✅ **Test:** from any other email account, send a message to `hello@cityauctions.co.za`. It should arrive in the Gmail inbox within a minute.
+
+**Outgoing mail (not done yet).** The website will send through SMTP2GO. Until that is connected, the site writes its emails to `storage/mail.log` on the server and nobody receives them.
