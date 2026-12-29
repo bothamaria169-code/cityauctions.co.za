@@ -54,6 +54,15 @@ Badges: 🟦 **ACCOUNT** (Google, Cloudflare, registrar) · 🟩 **ADMIN** (the 
 2. 🟦 **ACCOUNT** Cloudflare → **Add a domain** → `cityauctions.co.za` → Free plan. *(Done on 2026-12-29. The zone is on the Free plan, waiting for the nameserver change, with no DNS records yet.)*
 3. 🟦 **ACCOUNT** At the registrar (Woza Domains), replace the three current nameservers with these two: `benedict.ns.cloudflare.com` and `maeve.ns.cloudflare.com`.
 4. 🟦 **ACCOUNT** Cloudflare → **DNS** → add the record that points at the server, plus the mail records (MX, SPF, DKIM) from your mail host.
+
+   Added on 2026-12-29 (both **Proxied**):
+
+   | Type | Name | Content |
+   |---|---|---|
+   | A | `cityauctions.co.za` | `158.220.112.51` |
+   | A | `www` | `158.220.112.51` |
+
+   > The server at that address runs Caddy and redirects to HTTPS. It needs a site entry for `cityauctions.co.za` and `www.cityauctions.co.za` that serves this project with PHP, and the site files, database and `secrets.php` put on it. Mail records are still to be added once a mail host exists.
 5. **Test:** open `https://cityauctions.co.za` in a private window. Padlock shown, home page loads.
 
 ## 7. Replace the placeholder lots
