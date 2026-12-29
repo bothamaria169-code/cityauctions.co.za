@@ -75,4 +75,20 @@ function bars(array $data, array $labels): void
     <?php endforeach; ?></ul><?php endif; ?>
   </div>
 </div>
+<?php
+/* Live version: written every minute by the update job on the live server (see docs/SETUP-GUIDE.md, section 10). */
+$dep = null;
+$depFile = __DIR__ . "/../storage/deploy-status.json";
+if (is_file($depFile)) { $dep = json_decode((string) file_get_contents($depFile), true); }
+if (is_array($dep) && !empty($dep["commit"])): ?>
+<div class="card" id="live-version" style="margin-top:20px">
+  <h3>Live version</h3>
+  <p style="margin:0 0 6px"><span class="num"><?= e(substr((string) $dep["commit"], 0, 7)) ?></span> · <?= e((string) ($dep["subject"] ?? "")) ?></p>
+  <p class="muted" style="margin:0">Saved to GitHub <?= e((string) ($dep["committed"] ?? "")) ?> · last checked <?= e((string) ($dep["checked"] ?? "")) ?> (South African time).
+    A push to GitHub goes live here within about a minute.</p>
+  <?php if (!empty($dep["error"])): ?>
+  <div class="notice" style="margin-top:14px"><i class="fa-solid fa-triangle-exclamation"></i><p><strong>The last update did not go through.</strong><?= e((string) $dep["error"]) ?></p></div>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php adm_foot();

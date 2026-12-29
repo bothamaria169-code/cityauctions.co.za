@@ -116,3 +116,39 @@ The site is installed on the VPS, next to the photo server that was already ther
 ```
 ssh cityvps "cd /srv/cityauctions && git pull"
 ```
+
+## 10. Working from another PC
+
+The live server checks GitHub **every minute** and updates itself. So GitHub is your control panel: anything you push to the `main` branch is live about a minute later. You never need to log in to the server to publish.
+
+**Quick fix from any PC or phone (nothing to install)**
+
+1. 🟦 **ACCOUNT** Open `https://github.com/bothamaria169-code/cityauctions.co.za` and sign in to GitHub.
+2. 🟦 **ACCOUNT** Open the file → click the **pencil** (Edit this file) → make the change → **Commit changes...** → **Commit changes**.
+3. ✅ **Test:** wait a minute, then open the page on `https://cityauctions.co.za`.
+
+**Full set-up on another PC**
+
+1. 🟦 **ACCOUNT** Install Git from `https://git-scm.com/download/win` (keep the default answers).
+2. 🟦 **ACCOUNT** Open a terminal in the folder where you want the project and run:
+
+   ```
+   git clone https://github.com/bothamaria169-code/cityauctions.co.za.git
+   ```
+
+3. 🟦 **ACCOUNT** Make your changes, then:
+
+   ```
+   git add -A
+   git commit -m "What you changed"
+   git push
+   ```
+
+   The first push opens a GitHub sign-in window. Sign in with the account that owns the repo.
+4. ✅ **Test:** sign in to the site admin → **Dashboard** → the **Live version** card shows your commit and when the server last checked.
+
+> **Good to know**
+> - To *run* the site on that PC as well, it needs XAMPP and its own `config/secrets.php` (copy `config/secrets.example.php` and fill it in). To only edit and push, it needs neither.
+> - Secrets and uploaded photos are not in GitHub and are never touched by an update.
+> - If the Live version card shows "The last update did not go through", the server copy and GitHub disagree (usually after a forced push). The site keeps running on the old version until that is sorted out.
+> - Logging in to the server itself (SSH) is only for server work. It uses a key that lives on the main PC; a new PC needs its own key added.
