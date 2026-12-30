@@ -179,13 +179,18 @@ Cloudflare added the records it needs by itself: three `MX` records, one DKIM `T
   | CNAME | `link` | `track.smtp2go.net` |
 
 - SMTP2GO has an SMTP user called `cityauctions.co.za` for the website.
-- The live site already holds the host (`mail-eu.smtp2go.com`), port (`465`), username and the From address. Only the password is missing.
+- The live site holds the host (`mail-eu.smtp2go.com`), port (`465`), username, From address and password. Sending has worked since 2026-12-30.
 
-**Last step: paste the SMTP password**
+**The SMTP password**
 
-1. 🟦 **ACCOUNT** SMTP2GO → **Sending** → **SMTP Users** → click `cityauctions.co.za` → click the **eye** next to Password → copy it.
-2. 🟩 **ADMIN** `https://cityauctions.co.za/admin/settings.php` → **SMTP password** → paste → **Save**.
-3. 🟩 **ADMIN** Same page → **Send test email to me**.
-4. ✅ **Test:** the page says "Test email sent to admin@cityauctions.co.za." and the message arrives in the Gmail inbox (admin@ forwards there).
+SMTP2GO has two passwords. The one for signing in to the SMTP2GO website is **not** the one the site uses. The site uses the password of the **SMTP user**.
 
-Until the password is saved, sending fails and each attempt is noted in `storage/mail.log` on the server.
+To change it (for example if it leaks):
+
+1. 🟦 **ACCOUNT** SMTP2GO → **Sending** → **SMTP Users** → click `cityauctions.co.za` → type a new password in **Password** → **Save Changes**.
+2. 🟧 **SERVER** On a PC with the `cityvps` key, run `ssh -t cityvps cityauctions-smtp-password`, type or paste the same password, press **Enter**. Nothing shows while you type.
+3. ✅ **Test:** it prints "Password saved. Test email sent to admin@cityauctions.co.za" and the message arrives in the Gmail inbox (admin@ forwards there).
+
+The same can be done in 🟩 **ADMIN** → **Settings** → **SMTP password** → **Save**, then **Send test email to me**.
+
+Failed sends are noted in `storage/mail.log` on the server.
