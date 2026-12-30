@@ -12,6 +12,7 @@ page_banner('Legal', 'Privacy notice', 'Last updated ' . date('j F Y', filemtime
     <li><b>Profile:</b> your name, email address, phone number (if you give it) and, if you use Google sign-in, your Google account ID.</li>
     <li><b>Requests:</b> the questions, offer requests and messages you send, and the lot they are about.</li>
     <li><b>Saved lots:</b> the lots you mark as favourites.</li>
+    <li><b>Lot alerts:</b> if you set one, your email address and what you are looking for. We keep it until you switch the alert off, which you can do from any alert email.</li>
     <li><b>Security records:</b> sign-in attempts and the IP address they came from.</li>
   </ul>
   <p>We do not collect payment card details, banking details or ID documents through this website.</p>

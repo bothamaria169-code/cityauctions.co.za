@@ -36,7 +36,7 @@ function page_head(string $title, string $description = '', array $opt = []): vo
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=5">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=7">
 <script>(function(){try{var t=localStorage.getItem('ca-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body data-base="<?= e(base_path()) ?>" data-csrf="<?= e(csrf_token()) ?>" data-user="<?= $u ? '1' : '0' ?>">
@@ -95,6 +95,7 @@ function page_foot(): void
     <div>
       <h2 class="foot-h">Buying</h2>
       <a href="<?= e(url('how-it-works.php')) ?>">How it works</a>
+      <a href="<?= e(url('alerts.php')) ?>">Lot alerts</a>
       <a href="<?= e(url('how-it-works.php#offers')) ?>">Pre-auction offers</a>
       <a href="<?= e(url('how-it-works.php#cash')) ?>">Cash deals</a>
       <a href="<?= e(url('fees.php')) ?>">Fees &amp; deposit</a>
@@ -113,7 +114,7 @@ function page_foot(): void
     <span><a href="<?= e(url('terms.php')) ?>">Terms</a> · <a href="<?= e(url('privacy.php')) ?>">Privacy</a> · <a href="<?= e(url('rules.php')) ?>">Rules</a></span>
   </div>
 </footer>
-<script src="<?= e(url('assets/js/app.js')) ?>?v=3" defer></script>
+<script src="<?= e(url('assets/js/app.js')) ?>?v=4" defer></script>
 </body>
 </html>
 <?php

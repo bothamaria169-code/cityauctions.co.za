@@ -2,7 +2,7 @@
 
 Run on 2026-12-28 against `http://localhost:8803` (PHP 8.2, MariaDB).
 
-- **Automated flow test:** `tests/flow-test.php` → full log in [`evidence/flow-test-log.txt`](evidence/flow-test-log.txt). **66 passed, 0 failed.**
+- **Automated flow test:** `tests/flow-test.php` → full log in [`evidence/flow-test-log.txt`](evidence/flow-test-log.txt). **118 passed, 0 failed** (re-run on 2026-12-30 after the buyer features below were added; 66 on the first run).
 - **Screenshots:** `docs/evidence/*.png` (desktop 1360px, phone 390px).
 - **In-browser checks:** phone menu, favourite button, admin sign-in, no sideways scroll at 375px on 11 pages, no console errors.
 
@@ -21,6 +21,19 @@ Run on 2026-12-28 against `http://localhost:8803` (PHP 8.2, MariaDB).
 | Reporting | Listing, enquiry and user counts match the database | Pass | log "basic reporting" |
 | Responsive | Phone cards, slide-in menu, table-to-card, fixed action bar on lot page | Pass | `09`–`12`, in-browser at 375px |
 | Payment constraint | No bank details, card fields or pay buttons on any public page; payment pages say "contact us for payment arrangements" | Pass | log "Payment constraint" |
+
+## Buyer features added on 2026-12-30
+
+Ideas came from the public pages of three other South African auction websites (features only; no wording, photos or branding were copied). Bidding, deposits, buy-now payments and finance tools were left out on purpose: this site takes no payment.
+
+| Flow | Test points | Result | Evidence |
+|---|---|---|---|
+| Filters | Make, body type, year range, guide-price cap, counts beside options, status tabs with counts, 7 sort choices, junk input ignored | Pass | log section 8 (13 checks) |
+| Lot page | Make, body type, starts / key / spare wheel, viewing note, share links, similar lots, extra-photo upload (client-supplied tick, image check, removal), gallery thumbnails | Pass | log section 9 (12 checks) |
+| Viewing requests | Day and part of day, phone required, today and 60+ days refused, blocked on placeholder and sold lots, shown in admin inbox and on the profile | Pass | log section 10 (10 checks) |
+| Lot alerts | Form validation, robot trap, confirm by email, nothing sent before confirming, placeholder and over-budget lots ignored, matching lot emailed once only, admin list, switch-off link | Pass | log section 11 (17 checks) |
+
+In-browser on 2026-12-30: lots page, lot page and alerts page checked at 1280px and 375px, no console errors, no sideways scroll at 375px. Not checked in a browser: the photo gallery with real photos (no client photos exist yet; the upload and thumbnails are covered by the automated test only), and a real alert email through SMTP2GO (locally, emails are written to `storage/mail.log`).
 
 ## Google sign-in
 

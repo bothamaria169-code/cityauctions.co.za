@@ -30,10 +30,31 @@ const STATES = [
     'sold'        => ['Sold', 'tone-stop'],
 ];
 
+/** Body types for vehicles: slug => label */
+const BODY_TYPES = [
+    'hatchback' => 'Hatchback',
+    'sedan'     => 'Sedan',
+    'suv'       => 'SUV',
+    'bakkie'    => 'Bakkie',
+    'van'       => 'Van or minibus',
+    'truck'     => 'Truck',
+    'trailer'   => 'Trailer',
+    'bike'      => 'Motorcycle or scooter',
+    'other'     => 'Other',
+];
+
+/** Parts of the day a visitor can ask to view a lot. The office confirms the exact time. */
+const VIEW_SLOTS = [
+    'morning'   => 'Morning',
+    'midday'    => 'Midday',
+    'afternoon' => 'Afternoon',
+];
+
 /** Enquiry kinds: slug => label */
 const ENQUIRY_KINDS = [
     'enquiry'      => 'Question about a lot',
     'offer'        => 'Pre-auction offer request',
+    'viewing'      => 'Viewing request',
     'cash_deal'    => 'Cash deal request',
     'registration' => 'Registration / deposit question',
     'invoice'      => 'Invoice request',

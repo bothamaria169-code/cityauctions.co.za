@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /* Creates and updates the tables by itself on the first page load after a deploy. */
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 function run_migrations(): void
 {
@@ -17,6 +17,10 @@ function run_migrations(): void
         if ($v < 1) {
             migrate_v1();
             db()->exec("INSERT INTO settings (k, v) VALUES ('schema_version', '1') ON DUPLICATE KEY UPDATE v = '1'");
+        }
+        if ($v < 2) {
+            migrate_v2();
+            db()->exec("INSERT INTO settings (k, v) VALUES ('schema_version', '2') ON DUPLICATE KEY UPDATE v = '2'");
         }
         seed_admin();
     } catch (Throwable $ex) {
@@ -139,6 +143,61 @@ function migrate_v1(): void
 
     if ((int) $pdo->query('SELECT COUNT(*) FROM listings')->fetchColumn() === 0) {
         seed_placeholder_listings();
+    }
+}
+
+/** Filters, lot facts, extra photos and lot alerts. */
+function migrate_v2(): void
+{
+    $pdo = db();
+    $pdo->exec("ALTER TABLE listings
+        ADD COLUMN IF NOT EXISTS make VARCHAR(40) NULL AFTER category,
+        ADD COLUMN IF NOT EXISTS body_type VARCHAR(20) NULL AFTER make,
+        ADD COLUMN IF NOT EXISTS starts TINYINT(1) NULL AFTER colour,
+        ADD COLUMN IF NOT EXISTS has_key TINYINT(1) NULL AFTER starts,
+        ADD COLUMN IF NOT EXISTS has_spare TINYINT(1) NULL AFTER has_key,
+        ADD COLUMN IF NOT EXISTS viewing_note VARCHAR(160) NULL AFTER location,
+        ADD INDEX IF NOT EXISTS idx_l_make (make),
+        ADD INDEX IF NOT EXISTS idx_l_body (body_type)");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS listing_photos (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        listing_id INT UNSIGNED NOT NULL,
+        file VARCHAR(120) NOT NULL,
+        sort SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lp (listing_id, sort),
+        CONSTRAINT fk_lp_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS alerts (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        email VARCHAR(190) NOT NULL,
+        token CHAR(32) NOT NULL UNIQUE,
+        category VARCHAR(30) NULL,
+        make VARCHAR(40) NULL,
+        body_type VARCHAR(20) NULL,
+        max_price INT UNSIGNED NULL,
+        year_from SMALLINT UNSIGNED NULL,
+        year_to SMALLINT UNSIGNED NULL,
+        confirmed_at DATETIME NULL,
+        last_sent_at DATETIME NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_a_email (email)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS alert_sent (
+        alert_id INT UNSIGNED NOT NULL,
+        listing_id INT UNSIGNED NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (alert_id, listing_id),
+        CONSTRAINT fk_as_alert FOREIGN KEY (alert_id) REFERENCES alerts(id) ON DELETE CASCADE,
+        CONSTRAINT fk_as_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    // Give the placeholder samples a body type so the new filter has something to show.
+    foreach (['hatchback' => 'hatchback', 'bakkie' => 'bakkie', 'sedan' => 'sedan', 'SUV' => 'suv', 'van' => 'van', 'truck' => 'truck', 'motorcycle' => 'bike', 'scooter' => 'bike'] as $word => $body) {
+        q('UPDATE listings SET body_type = ? WHERE is_placeholder = 1 AND body_type IS NULL AND title LIKE ?', [$body, '%' . $word . '%']);
     }
 }
 

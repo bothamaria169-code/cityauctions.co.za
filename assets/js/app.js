@@ -1,4 +1,4 @@
-/* City Auctions — small vanilla helpers: theme, menu, favourites, grid/list view, tabs. */
+/* City Auctions — small vanilla helpers: theme, menu, favourites, grid/list view, tabs, gallery, copy link. */
 (function () {
   'use strict';
   var body = document.body;
@@ -91,5 +91,34 @@
   tabs.forEach(function (t) { t.addEventListener('click', function () { showTab(t.dataset.tab); }); });
   document.querySelectorAll('[data-open-tab]').forEach(function (a) {
     a.addEventListener('click', function () { showTab(a.dataset.openTab); });
+  });
+  // photo gallery on the lot page
+  var hero = document.getElementById('heroPhoto');
+  var thumbs = document.querySelectorAll('[data-photo]');
+  var counter = document.getElementById('photoCount');
+  thumbs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (!hero) { return; }
+      hero.src = t.dataset.photo;
+      thumbs.forEach(function (o) { o.setAttribute('aria-pressed', o === t ? 'true' : 'false'); });
+      if (counter) { counter.textContent = t.dataset.n + ' / ' + thumbs.length; }
+    });
+  });
+
+  // copy the lot link
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var label = b.querySelector('span');
+      var done = function () {
+        if (!label) { return; }
+        label.textContent = 'Link copied';
+        setTimeout(function () { label.textContent = 'Copy link'; }, 2500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(b.dataset.copy).then(done, function () { window.prompt('Copy this link', b.dataset.copy); });
+      } else {
+        window.prompt('Copy this link', b.dataset.copy);
+      }
+    });
   });
 })();

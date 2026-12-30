@@ -17,14 +17,16 @@ if (!$l || (!$l['published'] && ($u['role'] ?? '') !== 'admin')) {
 }
 
 $errors = [];
-$old = ['kind' => (string) ($_GET['tab'] ?? 'enquiry') === 'offer' ? 'offer' : 'enquiry', 'phone' => $u['phone'] ?? '', 'message' => '', 'offer_amount' => ''];
+$tabs = ['enquiry', 'offer', 'viewing'];
+$want = (string) ($_GET['tab'] ?? 'enquiry');
+$old = ['kind' => in_array($want, $tabs, true) ? $want : 'enquiry', 'phone' => $u['phone'] ?? '', 'message' => '', 'offer_amount' => '', 'view_date' => '', 'view_slot' => ''];
 if (is_post()) {
     require_csrf();
     if (too_many_attempts('enquiry', 8, 15)) {
         $errors['form'] = 'Too many requests from this connection. Please try again in 15 minutes.';
     } else {
         [$errors, $clean] = validate_enquiry($_POST, $u, $l);
-        if (!in_array($clean['kind'], ['enquiry', 'offer'], true)) {
+        if (!in_array($clean['kind'], $tabs, true)) {
             $clean['kind'] = 'enquiry';
         }
         if (!$errors) {
@@ -34,7 +36,7 @@ if (is_post()) {
             redirect('lot.php?s=' . rawurlencode($l['slug']));
         }
     }
-    $old = array_merge($old, ['kind' => post('kind', 'enquiry'), 'phone' => post('phone'), 'message' => post('message'), 'offer_amount' => post('offer_amount'), 'full_name' => post('full_name'), 'email' => post('email')]);
+    $old = array_merge($old, ['kind' => post('kind', 'enquiry'), 'phone' => post('phone'), 'message' => post('message'), 'offer_amount' => post('offer_amount'), 'view_date' => post('view_date'), 'view_slot' => post('view_slot'), 'full_name' => post('full_name'), 'email' => post('email')]);
 }
 
 $state = STATES[$l['state']];
@@ -42,9 +44,26 @@ $cat   = CATEGORIES[$l['category']] ?? CATEGORIES['general'];
 $isFav = in_array((int) $l['id'], my_favourite_ids(), true);
 $canOffer = $l['state'] === 'open' && !$l['is_placeholder'];
 $reserve = ['tba' => 'To be confirmed', 'reserve' => 'Reserve applies', 'no_reserve' => 'No reserve'][$l['reserve_note']];
-$tab = $old['kind'] === 'offer' ? 'offer' : 'enquiry';
+$tab = in_array($old['kind'], $tabs, true) ? $old['kind'] : 'enquiry';
+$canView = $l['state'] !== 'sold' && !$l['is_placeholder'];
+$yesNo = fn ($v): string => (int) $v === 1 ? 'Yes' : 'No';
 
-page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot details, facts and how to ask a question or request a pre-auction offer.'), ['canonical_qs' => 's=' . rawurlencode($l['slug']), 'noindex' => (bool) $l['is_placeholder']]);
+// Photos: the main photo first, then any extra client-supplied photos.
+$photos = [];
+if (!$l['is_placeholder']) {
+    foreach (q('SELECT file FROM listing_photos WHERE listing_id = ? ORDER BY sort, id', [$l['id']])->fetchAll(PDO::FETCH_COLUMN) as $file) {
+        if (is_file(__DIR__ . '/uploads/' . $file)) { $photos[] = url('uploads/' . $file); }
+    }
+}
+array_unshift($photos, listing_image($l));
+$alt = $l['is_placeholder'] ? 'Placeholder image, not a real item' : $l['title'];
+
+$similar = q('SELECT * FROM listings WHERE published = 1 AND category = ? AND id <> ? ORDER BY (state = \'sold\'), (make <=> ?) DESC, created_at DESC LIMIT 3', [$l['category'], $l['id'], $l['make']])->fetchAll();
+$favIds = my_favourite_ids();
+$shareUrl  = abs_url('lot.php?s=' . rawurlencode($l['slug']));
+$shareText = $l['lot_no'] . ' ' . $l['title'] . ' on City Auctions';
+
+page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot details, photos, facts and how to ask a question, book a viewing or request a pre-auction offer.'), ['canonical_qs' => 's=' . rawurlencode($l['slug']), 'noindex' => (bool) $l['is_placeholder']]);
 ?>
 <section class="banner">
   <div class="wrap">
@@ -63,20 +82,42 @@ page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot deta
           <p><strong>Placeholder – to be replaced by client stock.</strong>This page is a sample. It does not describe a real item and nothing here is for sale.</p></div>
       <?php endif; ?>
       <div class="lot-hero">
-        <img src="<?= e(listing_image($l)) ?>" alt="<?= $l['is_placeholder'] ? 'Placeholder image, not a real item' : e($l['title']) ?>" width="960" height="630">
+        <img id="heroPhoto" src="<?= e($photos[0]) ?>" alt="<?= e($alt) ?>" width="960" height="630">
         <?php if ($l['is_placeholder']): ?><span class="ph-flag">Placeholder</span><?php endif; ?>
+        <?php if (count($photos) > 1): ?><span class="photo-count" id="photoCount" aria-live="polite">1 / <?= count($photos) ?></span><?php endif; ?>
+      </div>
+      <?php if (count($photos) > 1): ?>
+        <div class="thumbs" role="group" aria-label="Photos of this lot">
+          <?php foreach ($photos as $i => $src): ?>
+            <button type="button" data-photo="<?= e($src) ?>" data-n="<?= $i + 1 ?>" aria-label="Show photo <?= $i + 1 ?> of <?= count($photos) ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>"><img src="<?= e($src) ?>" alt="" width="120" height="80" loading="lazy"></button>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+
+      <div class="share" aria-label="Share this lot">
+        <span class="share-label">Share</span>
+        <a href="https://wa.me/?text=<?= e(rawurlencode($shareText . ' ' . $shareUrl)) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=<?= e(rawurlencode($shareUrl)) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i> Facebook</a>
+        <a href="mailto:?subject=<?= e(rawurlencode($shareText)) ?>&amp;body=<?= e(rawurlencode($shareUrl)) ?>"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Email</a>
+        <button type="button" data-copy="<?= e($shareUrl) ?>"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span>Copy link</span></button>
       </div>
 
       <h2 style="margin-top:32px">The facts</h2>
       <dl class="spec">
         <div><dt>Lot number</dt><dd class="mono"><?= e($l['lot_no']) ?></dd></div>
         <div><dt>Category</dt><dd><?= e($cat[0]) ?></dd></div>
+        <?php if ($l['make']): ?><div><dt>Make</dt><dd><?= e($l['make']) ?></dd></div><?php endif; ?>
+        <?php if ($l['body_type'] && isset(BODY_TYPES[$l['body_type']])): ?><div><dt>Body type</dt><dd><?= e(BODY_TYPES[$l['body_type']]) ?></dd></div><?php endif; ?>
         <?php if ($l['model_year']): ?><div><dt>Year</dt><dd><?= e($l['model_year']) ?></dd></div><?php endif; ?>
         <?php if ($l['mileage_km'] !== null): ?><div><dt>Mileage</dt><dd><?= e(number_format((int) $l['mileage_km'], 0, '.', ' ')) ?> km</dd></div><?php endif; ?>
         <?php if ($l['fuel']): ?><div><dt>Fuel</dt><dd><?= e($l['fuel']) ?></dd></div><?php endif; ?>
         <?php if ($l['gearbox']): ?><div><dt>Gearbox</dt><dd><?= e($l['gearbox']) ?></dd></div><?php endif; ?>
         <?php if ($l['colour']): ?><div><dt>Colour</dt><dd><?= e($l['colour']) ?></dd></div><?php endif; ?>
+        <?php if ($l['starts'] !== null): ?><div><dt>Starts</dt><dd><?= $yesNo($l['starts']) ?></dd></div><?php endif; ?>
+        <?php if ($l['has_key'] !== null): ?><div><dt>Key</dt><dd><?= $yesNo($l['has_key']) ?></dd></div><?php endif; ?>
+        <?php if ($l['has_spare'] !== null): ?><div><dt>Spare wheel</dt><dd><?= $yesNo($l['has_spare']) ?></dd></div><?php endif; ?>
         <div><dt>Location</dt><dd><?= e($l['location'] ?: 'To be confirmed') ?></dd></div>
+        <div><dt>Viewing</dt><dd><?= e($l['viewing_note'] ?: 'By appointment') ?></dd></div>
         <div><dt>Reserve</dt><dd><?= e($reserve) ?></dd></div>
         <div><dt>Sale date</dt><dd><?= $l['sale_date'] ? e(nice_date($l['sale_date'])) : 'To be confirmed' ?></dd></div>
       </dl>
@@ -102,8 +143,9 @@ page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot deta
         <hr class="ticket-tear">
 
         <div class="tabs" role="tablist" aria-label="Request type">
-          <button type="button" role="tab" data-tab="enquiry" aria-selected="<?= $tab === 'enquiry' ? 'true' : 'false' ?>">Ask a question</button>
-          <button type="button" role="tab" data-tab="offer" aria-selected="<?= $tab === 'offer' ? 'true' : 'false' ?>">Pre-auction offer</button>
+          <button type="button" role="tab" data-tab="enquiry" aria-selected="<?= $tab === 'enquiry' ? 'true' : 'false' ?>">Question</button>
+          <button type="button" role="tab" data-tab="viewing" aria-selected="<?= $tab === 'viewing' ? 'true' : 'false' ?>">Viewing</button>
+          <button type="button" role="tab" data-tab="offer" aria-selected="<?= $tab === 'offer' ? 'true' : 'false' ?>">Offer</button>
         </div>
 
         <?php if (!empty($errors['form'])): ?><div class="flash flash-err" style="margin:0" role="alert"><?= e($errors['form']) ?></div><?php endif; ?>
@@ -129,6 +171,29 @@ page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot deta
             </div>
           </div>
 
+          <div data-panel="viewing"<?= $tab === 'viewing' ? '' : ' hidden' ?>>
+            <?php if (!$canView): ?>
+              <p class="ph-line"><?= $l['is_placeholder'] ? 'Viewings are switched off on placeholder lots.' : 'This lot is sold, so viewings are closed.' ?> You can still send a question.</p>
+            <?php else: ?>
+              <p class="help" style="margin:0 0 12px">Choose a day and part of the day. This is a request: our office confirms the exact time with you by phone.</p>
+            <?php endif; ?>
+            <div class="field-pair">
+              <div class="field<?= isset($errors['view_date']) ? ' has-err' : '' ?>">
+                <label for="view_date">Preferred day</label>
+                <input type="date" id="view_date" name="view_date" value="<?= e($old['view_date']) ?>" min="<?= date('Y-m-d', strtotime('+1 day')) ?>" max="<?= date('Y-m-d', strtotime('+60 days')) ?>">
+                <?php if (isset($errors['view_date'])): ?><span class="err"><?= e($errors['view_date']) ?></span><?php endif; ?>
+              </div>
+              <div class="field<?= isset($errors['view_slot']) ? ' has-err' : '' ?>">
+                <label for="view_slot">Part of the day</label>
+                <select id="view_slot" name="view_slot">
+                  <option value="">Choose</option>
+                  <?php foreach (VIEW_SLOTS as $k => $label): ?><option value="<?= e($k) ?>"<?= $old['view_slot'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+                </select>
+                <?php if (isset($errors['view_slot'])): ?><span class="err"><?= e($errors['view_slot']) ?></span><?php endif; ?>
+              </div>
+            </div>
+          </div>
+
           <?php if (!$u): ?>
             <div class="field<?= isset($errors['full_name']) ? ' has-err' : '' ?>">
               <label for="full_name">Name and surname</label>
@@ -150,7 +215,7 @@ page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot deta
           </div>
           <div class="field<?= isset($errors['message']) ? ' has-err' : '' ?>">
             <label for="message">Your message</label>
-            <textarea id="message" name="message" maxlength="2000" required placeholder="What would you like to know?"><?= e($old['message']) ?></textarea>
+            <textarea id="message" name="message" maxlength="2000" placeholder="What would you like to know? For a viewing, tell us who is coming."><?= e($old['message']) ?></textarea>
             <?php if (isset($errors['message'])): ?><span class="err"><?= e($errors['message']) ?></span><?php endif; ?>
           </div>
           <label class="check"><input type="checkbox" name="agree" value="1"<?= !empty($_POST['agree']) ? ' checked' : '' ?>>
@@ -163,9 +228,22 @@ page_head($l['lot_no'] . ' ' . $l['title'], (string) ($l['summary'] ?: 'Lot deta
   </div>
 </section>
 
+<?php if ($similar): ?>
+<section class="section-tight similar" aria-labelledby="similarHead">
+  <div class="wrap">
+    <h2 id="similarHead">More in <?= e($cat[0]) ?></h2>
+    <div class="lots lots-3">
+      <?php foreach ($similar as $s) { lot_card($s, in_array((int) $s['id'], $favIds, true)); } ?>
+    </div>
+    <p style="margin-top:20px"><a class="btn btn-ghost" href="<?= e(url('listings.php?category=' . $l['category'])) ?>">See all <?= e($cat[0]) ?></a></p>
+  </div>
+</section>
+<?php endif; ?>
+
 <div class="mobile-bar">
-  <a class="btn btn-dark btn-sm" href="#ask" data-open-tab="enquiry">Ask a question</a>
-  <a class="btn btn-primary btn-sm" href="#ask" data-open-tab="offer">Make an offer</a>
+  <a class="btn btn-dark btn-sm" href="#ask" data-open-tab="enquiry">Ask</a>
+  <a class="btn btn-ghost btn-sm" href="#ask" data-open-tab="viewing">Book a viewing</a>
+  <a class="btn btn-primary btn-sm" href="#ask" data-open-tab="offer">Offer</a>
 </div>
 <script>document.body.classList.add('has-bar');</script>
 <?php page_foot();

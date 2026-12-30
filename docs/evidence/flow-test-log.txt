@@ -1,8 +1,8 @@
 City Auctions flow test
 Target: http://localhost:8803
-Run at: 2026-12-28 19:44:06
-Test user: flowtest+29c7be@example.com
-Test lot: TEST-9099
+Run at: 2026-12-30 18:46:13
+Test user: flowtest+e22c5b@example.com
+Test lot: TEST-9098
 
 == 1. User registration (email) ==
   PASS  Empty/invalid form is rejected with field messages
@@ -57,7 +57,7 @@ Test lot: TEST-9099
 == 5. Enquiry / offer submission (validation, admin visibility) ==
   PASS  Enquiry: short message and missing consent are rejected
   PASS  Enquiry: bad phone number is rejected
-  PASS  Enquiry: valid question is accepted with a reference code  [CQ-42EDF9]
+  PASS  Enquiry: valid question is accepted with a reference code  [CQ-D45661]
   PASS  Offer on a placeholder lot is blocked
   PASS  Offer from a not-yet-approved profile is blocked
 
@@ -68,9 +68,9 @@ Test lot: TEST-9099
 
 == 5b. Offer submission after approval ==
   PASS  Offer: non-numeric amount is rejected
-  PASS  Offer: valid request is accepted with a reference code  [CQ-EC02B0]
+  PASS  Offer: valid request is accepted with a reference code  [CQ-394A45]
   PASS  Profile lists both requests, offer shown as R 88 500 / New
-  PASS  Guest "Request an invoice" form is accepted  [CQ-668ACE]
+  PASS  Guest "Request an invoice" form is accepted  [CQ-804C1D]
   PASS  Office and customer emails were produced (mail log)
 
 == 7. Admin enquiry review (view, status update) ==
@@ -81,9 +81,69 @@ Test lot: TEST-9099
   PASS  Customer sees the new status on their profile
   PASS  Filter by status finds it
 
+== 8. Filters (make, body type, year, guide price, status tabs, sort) ==
+  PASS  Admin saves make, body type, quick facts and viewing note  [{"make":"Testmake","body_type":"truck","starts":1,"has_key":0,"has_spare":null,"viewing_note":"Fridays at the test yard"}]
+  PASS  Make and body type options show a count
+  PASS  Status tabs show a count for each status
+  PASS  Make filter finds the one test lot  [1 cards]
+  PASS  Make filter ignores upper and lower case
+  PASS  Body type filter: Truck = 2  [2 cards]
+  PASS  Year range 2020 to 2021 = 4  [4 expected]
+  PASS  Guide price up to R 95 000 = 1 (lots with no guide price left out)  [1 cards]
+  PASS  Guide price cap below the test lot hides it
+  PASS  Make + status with no match shows the empty state and an alert link
+  PASS  Every sort choice loads (an unknown one falls back)
+  PASS  Sort by lowest guide price puts the test lot first
+  PASS  Junk in year and price fields is ignored safely
+
+== 9. Lot page (facts, gallery, share, similar lots) ==
+  PASS  Lot page shows make, body type, starts, key and viewing note
+  PASS  A fact that is not stated is left out
+  PASS  Share links: WhatsApp, Facebook, email and copy link
+  PASS  Similar lots from the same category are shown  [2 cards]
+  PASS  One photo: no thumbnail strip
+  PASS  Extra photos without the client-supplied tick are refused
+  PASS  A file that is not an image is refused
+  PASS  Two extra photos are saved with random names  [2 rows]
+  PASS  Gallery shows 3 thumbnails and a photo counter  [3 thumbs]
+  PASS  Uploaded photo is served to visitors  [HTTP 200]
+  PASS  Removing one extra photo deletes the row and the file
+  PASS  Placeholder lot still shows only its placeholder picture
+
+== 10. Viewing requests ==
+  PASS  Lot page has a Viewing tab with a day and part-of-day field
+  PASS  Viewing on a placeholder lot is blocked
+  PASS  Viewing: missing phone, day and part of day are rejected
+  PASS  Viewing: today, and an unknown part of day, are rejected
+  PASS  Viewing: a day more than 60 days ahead is rejected
+  PASS  Viewing: valid request is accepted with no message needed  [CQ-1B1EFA]
+  PASS  Viewing is stored with the chosen day and part of day  [Preferred viewing: Saturday 2 January 2027, afternoon.]
+  PASS  Admin inbox filters to viewing requests
+  PASS  Customer sees the viewing request on their profile
+  PASS  Viewing on a sold lot is blocked
+
+== 11. Lot alerts (set, confirm, email, no repeats, switch off) ==
+  PASS  Alert page opens with the filters carried over
+  PASS  Alert: bad email, price, year order and missing consent are rejected
+  PASS  Alert: a filled hidden field (robot) is refused
+  PASS  Alert: valid form is saved, not yet switched on
+  PASS  Confirmation email holds the switch-on link
+  PASS  Nothing is emailed before the visitor confirms
+  PASS  Confirm link switches the alert on
+  PASS  Lots already listed are marked as seen
+  PASS  Saving an already-seen lot sends nothing
+  PASS  A placeholder lot never triggers an alert
+  PASS  A lot above the price cap does not trigger the alert
+  PASS  A new matching lot emails the alert, with the lot and a switch-off link
+  PASS  The same lot is never emailed twice  [1 alert emails]
+  PASS  Admin sees the alert and what it is for
+  PASS  An unknown switch-off link is handled politely
+  PASS  Switch-off link removes the alert
+  PASS  Privacy notice mentions lot alerts
+
 == Admin: basic reporting ==
-  PASS  Dashboard listing count = 15
-  PASS  Dashboard enquiry count = 3
+  PASS  Dashboard listing count = 16
+  PASS  Dashboard enquiry count = 4
   PASS  Dashboard user count = 1
 
 == Payment constraint (no collection, no bank details) ==
@@ -95,4 +155,4 @@ Test lot: TEST-9099
 == Clean-up ==
   Test user, test lot and test enquiries removed.
 
-RESULT: 66 passed, 0 failed
+RESULT: 118 passed, 0 failed

@@ -16,6 +16,7 @@ function adm_head(string $title): array
         'listings.php'  => ['fa-tags', 'Listings', 0],
         'enquiries.php' => ['fa-inbox', 'Enquiries', $newCount],
         'users.php'     => ['fa-users', 'Users', $pending],
+        'alerts.php'    => ['fa-bell', 'Lot alerts', 0],
         'settings.php'  => ['fa-gear', 'Settings', 0],
     ];
     $active = $self === 'listing-edit.php' ? 'listings.php' : $self;
@@ -31,7 +32,7 @@ function adm_head(string $title): array
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=5">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=7">
 <script>(function(){try{var t=localStorage.getItem('ca-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body data-base="<?= e(base_path()) ?>" data-csrf="<?= e(csrf_token()) ?>" data-user="1">
@@ -56,7 +57,7 @@ function adm_foot(): void
     ?>
   </main>
 </div>
-<script src="<?= e(url('assets/js/app.js')) ?>?v=3" defer></script>
+<script src="<?= e(url('assets/js/app.js')) ?>?v=4" defer></script>
 </body>
 </html>
 <?php

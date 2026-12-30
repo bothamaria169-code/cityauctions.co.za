@@ -194,3 +194,27 @@ To change it (for example if it leaks):
 The same can be done in 🟩 **ADMIN** → **Settings** → **SMTP password** → **Save**, then **Send test email to me**.
 
 Failed sends are noted in `storage/mail.log` on the server.
+
+## 12. Filters, photos, viewings and lot alerts (added 2026-12-30)
+
+**Loading a lot so buyers can find it**
+
+1. 🟩 **ADMIN** → **Listings** → **New listing** (or open a lot).
+2. 🟩 **ADMIN** Fill in **Make** (e.g. Toyota) and **Body type**. These feed the **Make** and **Body type** filters and the lot alerts.
+3. 🟩 **ADMIN** Set **Starts**, **Key** and **Spare wheel** to **Yes** or **No**. Leave **Not stated** and the fact is not shown.
+4. 🟩 **ADMIN** **Viewing**: type when and where the lot can be seen. Empty shows "By appointment".
+5. 🟩 **ADMIN** **Extra photos for the gallery**: choose up to 12 photos (hold **Ctrl** to pick several), tick **Every photo I am uploading was supplied by the client for this lot**, then **Save changes**.
+6. ✅ **Test:** open the lot with **View on site**. The facts show, and the photos appear as small pictures under the main one.
+
+**Viewing requests**
+
+- Each lot has a **Viewing** tab. The visitor picks a day and a part of the day. It is a request, not a booking: the office phones to confirm the time.
+- 🟩 **ADMIN** → **Enquiries** → set **Type** to **Viewing request** to see them.
+- Viewings are switched off on placeholder lots and sold lots.
+
+**Lot alerts**
+
+- Visitors set an alert at `https://cityauctions.co.za/alerts.php` (also linked under the filters and in the footer). They confirm by pressing a link in an email.
+- When you publish a real lot that matches, the site emails them by itself. A lot is never emailed twice, placeholder lots never trigger an email, and every email has a switch-off link.
+- 🟩 **ADMIN** → **Lot alerts** shows who is waiting and for what. **Remove** deletes an alert.
+- ✅ **Test:** set an alert with your own email, press the link in the email, publish a matching non-placeholder lot, and the alert email arrives.

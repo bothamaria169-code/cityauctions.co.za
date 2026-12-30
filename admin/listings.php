@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/_shell.php';
 require_admin();
+require_once __DIR__ . '/../includes/alerts.php';
 
 if (is_post()) {
     require_csrf();
@@ -13,8 +14,13 @@ if (is_post()) {
             q('UPDATE listings SET published = ? WHERE id = ?', [$row['published'] ? 0 : 1, $id]);
             audit($row['published'] ? 'listing_unpublish' : 'listing_publish', $row['lot_no']);
             flash($row['lot_no'] . ($row['published'] ? ' is now hidden from the site.' : ' is now live on the site.'));
+            if (!$row['published'] && !$row['is_placeholder']) {
+                $mailed = send_lot_alerts();
+                if ($mailed) { audit('alerts_sent', $row['lot_no'] . ': ' . $mailed . ' email(s)'); }
+            }
         } elseif ($action === 'delete') {
             if ($row['image'] && is_file(__DIR__ . '/../uploads/' . $row['image'])) { @unlink(__DIR__ . '/../uploads/' . $row['image']); }
+            foreach (q('SELECT file FROM listing_photos WHERE listing_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN) as $file) { @unlink(__DIR__ . '/../uploads/' . $file); }
             q('DELETE FROM listings WHERE id = ?', [$id]);
             audit('listing_delete', $row['lot_no']);
             flash($row['lot_no'] . ' was deleted.');

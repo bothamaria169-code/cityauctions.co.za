@@ -7,8 +7,9 @@ Auction listings website for cityauctions.co.za: people browse lots, save favour
 | Area | Where |
 |---|---|
 | Home page (lot board) | `index.php` |
-| Browse lots (filters, search, pages, grid/list) | `listings.php` |
-| Lot page + question / offer form | `lot.php` |
+| Browse lots (make, body, year, price and status filters, search, pages, grid/list) | `listings.php` |
+| Lot page: facts, photo gallery, share, similar lots, question / viewing / offer form | `lot.php` |
+| Lot alerts (email me when a matching lot is listed) | `alerts.php`, `includes/alerts.php`, `admin/alerts.php` |
 | How it works, pre-auction offers, cash deals | `how-it-works.php` |
 | Fees and refundable deposit | `fees.php` |
 | Auction rules and FICA | `rules.php` |

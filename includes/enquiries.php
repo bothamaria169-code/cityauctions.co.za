@@ -34,7 +34,33 @@ function validate_enquiry(array $in, ?array $user, ?array $listing): array
     if (in_array($kind, ['offer', 'cash_deal'], true) && $phone === '') {
         $err['phone'] = 'We need a phone number to call you back about an offer.';
     }
-    if (mb_strlen($msg) < 10) {
+    if ($kind === 'viewing') {
+        // A viewing is a request for a day and part of the day. The office confirms the time by phone.
+        $date = (string) ($in['view_date'] ?? '');
+        $slot = (string) ($in['view_slot'] ?? '');
+        $ts = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? strtotime($date) : false;
+        if ($phone === '') {
+            $err['phone'] = 'We need a phone number to confirm your viewing time.';
+        }
+        if ($ts === false || date('Y-m-d', $ts) !== $date || $ts < strtotime('tomorrow') || $ts > strtotime('+60 days')) {
+            $err['view_date'] = 'Choose a day from tomorrow up to 60 days ahead.';
+        }
+        if (!isset(VIEW_SLOTS[$slot])) {
+            $err['view_slot'] = 'Choose a part of the day.';
+        }
+        if (!$listing) {
+            $err['form'] = 'Choose a lot before booking a viewing.';
+        } elseif ($listing['is_placeholder']) {
+            $err['form'] = 'This is a placeholder lot, so viewings are switched off. You can still send a question to test the form.';
+        } elseif ($listing['state'] === 'sold') {
+            $err['form'] = 'This lot is sold, so viewings are closed. You can still send a question.';
+        }
+        if (mb_strlen($msg) > 1900) {
+            $err['message'] = 'Please keep your message under 1 900 characters.';
+        } elseif (!isset($err['view_date']) && !isset($err['view_slot'])) {
+            $msg = 'Preferred viewing: ' . date('l j F Y', (int) $ts) . ', ' . strtolower(VIEW_SLOTS[$slot]) . '.' . ($msg !== '' ? "\n" . $msg : '');
+        }
+    } elseif (mb_strlen($msg) < 10) {
         $err['message'] = 'Tell us a little more (at least 10 characters).';
     } elseif (mb_strlen($msg) > 2000) {
         $err['message'] = 'Please keep your message under 2 000 characters.';
